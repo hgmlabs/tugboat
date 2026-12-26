@@ -202,7 +202,7 @@ test('read-only, shutdown, and relaunch failures offer their matching recovery a
     app_update_approve: ({ sessionRevision }) => ({ ...idle, revision: 4, phase: 'shuttingDown', offer: { ...offer, sessionRevision } }),
   });
   await update(harness, { revision: 1, phase: 'available', offer, automaticOffer: true });
-  await update(harness, { revision: 2, phase: 'failed', offer, message: 'This copy is read-only. Install Tugboat in Applications.', installerUrl: 'https://github.com/reformo/tugboat/releases/latest' });
+  await update(harness, { revision: 2, phase: 'failed', offer, message: 'This copy is read-only. Install Tugboat in Applications.', installerUrl: 'https://github.com/hgmlabs/tugboat/releases/latest' });
   assert.equal(harness.element('approve-app-update').hidden, true);
   assert.match(harness.element('app-update-status').textContent, /read-only.*Applications/);
   await click(harness, 'open-app-update-installer');

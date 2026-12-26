@@ -6,7 +6,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Child;
 
-const MANUAL_INSTALL: &str = "Download the signed installer from https://github.com/reformo/tugboat/releases/latest and move Tugboat to Applications.";
+const MANUAL_INSTALL: &str = "Download the signed installer from https://github.com/hgmlabs/tugboat/releases/latest and move Tugboat to Applications.";
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct InstallLocation {

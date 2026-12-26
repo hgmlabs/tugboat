@@ -6,7 +6,7 @@ mod transport;
 
 use crate::{desktop::lifecycle, terminal};
 use schedule::Schedule;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use state::{Offer, Phase, State, Status, Updates};
 use std::path::PathBuf;
@@ -15,9 +15,8 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager, Runtime, Url};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-pub(super) const INSTALLER: &str = "https://github.com/reformo/tugboat/releases/latest";
+pub(super) const INSTALLER: &str = "https://github.com/hgmlabs/tugboat/releases/latest";
 pub(crate) const RELEASE_BUILD_NUMBER: Option<&str> = option_env!("TUGBOAT_RELEASE_BUILD_NUMBER");
-const STABLE_FEED: &str = "https://github.com/reformo/tugboat/releases/latest/download/latest.json";
 const TARGET: &str = "darwin-aarch64";
 
 pub(crate) fn supported(app: &AppHandle) -> bool {
@@ -102,20 +101,20 @@ fn secure_url(address: &Url) -> bool {
         && address.fragment().is_none()
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Manifest {
     version: semver::Version,
     notes: String,
     platforms: Platforms,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Platforms {
     #[serde(rename = "darwin-aarch64")]
     mac: Artifact,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Artifact {
     url: Url,
     signature: String,
@@ -125,29 +124,42 @@ fn is_newer(current: &semver::Version, candidate: &semver::Version) -> bool {
     candidate.pre.is_empty() && candidate.cmp_precedence(current).is_gt()
 }
 
+fn github_archive(address: &Url) -> Option<Url> {
+    const DOWNLOAD: &str = "/hgmlabs/tugboat/releases/download/";
+    let path = address.path();
+    let tag = path
+        .strip_prefix(DOWNLOAD)
+        .or_else(|| path.strip_prefix("/reformo/tugboat/releases/download/"))?
+        .strip_suffix("/Tugboat.app.tar.gz")?;
+    if address.query().is_some()
+        || tag.is_empty()
+        || !tag
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
+    {
+        return None;
+    }
+    // Only older apps need GitHub's repository redirect.
+    let mut direct = address.clone();
+    direct.set_path(&format!("{DOWNLOAD}{tag}/Tugboat.app.tar.gz"));
+    Some(direct)
+}
+
 fn read_manifest(raw: &Value, endpoint: &Url) -> Result<Manifest, String> {
-    let manifest: Manifest = serde_json::from_value(raw.clone())
+    const INVALID: &str = "The update feed contains invalid release information.";
+    let mut manifest = Manifest::deserialize(raw)
         .map_err(|_| "The update feed is missing required release information.")?;
-    let artifact = &manifest.platforms.mac;
-    let allowed = if endpoint.as_str() == STABLE_FEED {
-        artifact.url.origin() == endpoint.origin()
-            && artifact.url.query().is_none()
-            && artifact
-                .url
-                .path()
-                .strip_prefix("/reformo/tugboat/releases/download/")
-                .and_then(|path| path.strip_suffix("/Tugboat.app.tar.gz"))
-                .is_some_and(|tag| !tag.is_empty() && !tag.contains('/'))
-    } else {
-        artifact.url.origin() == endpoint.origin()
-    };
+    let artifact = &mut manifest.platforms.mac;
     if !secure_url(&artifact.url)
-        || !allowed
+        || artifact.url.origin() != endpoint.origin()
         || artifact.signature.trim().is_empty()
         || manifest.notes.trim().is_empty()
         || manifest.notes.len() > 64 * 1024
     {
-        return Err("The update feed contains invalid release information.".into());
+        return Err(INVALID.into());
+    }
+    if endpoint.host_str() == Some("github.com") {
+        artifact.url = github_archive(&artifact.url).ok_or(INVALID)?;
     }
     Ok(manifest)
 }
@@ -164,7 +176,7 @@ fn update_from_manifest<R: Runtime>(
     app.updater_builder()
         .version_comparator(|current, release| is_newer(&current, &release.version))
         .build()
-        .and_then(|updater| updater.restore_update(raw))
+        .and_then(|updater| updater.restore_update(serde_json::to_value(manifest)?))
         .map_err(|_| "Could not read the update release information.".into())
 }
 

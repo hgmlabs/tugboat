@@ -98,7 +98,7 @@ jobs:
   publish:
     name: Publish the GitHub Release
     needs: test-and-build
-    if: github.repository == 'reformo/tugboat'
+    if: github.repository == 'hgmlabs/tugboat'
     runs-on: macos-15
     concurrency:
       group: macos-release-publication

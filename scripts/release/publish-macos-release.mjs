@@ -17,7 +17,7 @@ function gh(args) {
 export async function publishMacosRelease(
   { repository, version, buildNumber, commit, directory }, github = gh, verifyRelease = verifyMacosRelease,
 ) {
-  if (repository !== 'reformo/tugboat') throw new Error('The production feed belongs to reformo/tugboat.');
+  if (repository !== 'hgmlabs/tugboat') throw new Error('The production feed belongs to hgmlabs/tugboat.');
   if (!/^[1-9]\d*$/.test(buildNumber) || !/^[0-9a-f]{40}$/.test(commit)) throw new Error('Expected a build number and a full commit SHA.');
   const names = assetNames(version);
   const [installer, archive, signature, manifest] = names;

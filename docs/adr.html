@@ -490,6 +490,17 @@
         </dl>
         <p class="source"><a href="../src-tauri/src/environment/agent_updates.rs">Startup checks</a> · <a href="../resources/agent-updater/release.go">Release signatures</a></p>
       </article>
+      <article id="adr-038">
+        <h3>ADR-038 · Keep signed updates available after the repository transfer</h3>
+        <p>Publish releases in <code>hgmlabs/tugboat</code> with the original updater signing key. Keep the <code>reformo/tugboat</code> archive path in every <code>latest.json</code>.</p>
+        <dl>
+          <dt>Recorded reason</dt>
+          <dd>Versions 0.4.1 through 0.7.3 check the archive path before following redirects. A single transition release would miss users who skip it.</dd>
+          <dt>Consequence</dt>
+          <dd>Keep the GitHub redirect for older installations. New builds read the feed directly from <code>hgmlabs/tugboat</code>. They accept both archive paths and download from the new repository. The approval and verification rules in <a href="#adr-025">ADR-025</a> still apply.</dd>
+        </dl>
+        <p class="source"><a href="../scripts/release/macos-release-assets.mjs">Release manifest</a> · <a href="../src-tauri/src/desktop/update/mod.rs">Archive checks</a> · <a href="developer-guide.html#repository-transfer">Release checks</a></p>
+      </article>
     </section>
 
     <p class="note">When a change replaces a decision, keep its ID and link to the replacement. Record the changed behavior, the reason, and the source that implements it.</p>

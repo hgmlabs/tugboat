@@ -36,7 +36,7 @@ export function verifyPackagedVersion(app, version, publicKey, buildNumber) {
   if (metadata !== version) throw new Error(`Settings/About metadata ${metadata} does not match config version ${version}.`);
   if (publicKey || buildNumber !== undefined) {
     const updater = JSON.parse(run(binary, ['--package-update-config']));
-    const endpoint = 'https://github.com/reformo/tugboat/releases/latest/download/latest.json';
+    const endpoint = 'https://github.com/hgmlabs/tugboat/releases/latest/download/latest.json';
     if (publicKey && (updater.pubkey !== publicKey || updater.requireSignedVersion !== true ||
         !Array.isArray(updater.endpoints) || updater.endpoints.length !== 1 || updater.endpoints[0] !== endpoint)) {
       throw new Error('The app must embed the release updater key, signed-version check, and production feed.');
