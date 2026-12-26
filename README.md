@@ -40,7 +40,7 @@ Brig response fixtures use Brig v0.7.5 and the `brig.sh/v1alpha1` format. Versio
 
 ## Build and install
 
-Download the Developer ID signed and Apple-notarized disk image from [GitHub Releases](https://github.com/reformo/tugboat/releases/latest). Open the disk image and drag Tugboat to Applications. If you use 0.4.0, install 0.4.1 or later from its disk image once. For subsequent releases, select **Tugboat → Check for Updates…**. See the [update procedure](docs/user-guide.html#app-update).
+Download the Developer ID signed and Apple-notarized disk image from [GitHub Releases](https://github.com/hgmlabs/tugboat/releases/latest). Open the disk image and drag Tugboat to Applications. If you use 0.4.0, install 0.4.1 or later from its disk image once. For subsequent releases, select **Tugboat → Check for Updates…**. See the [update procedure](docs/user-guide.html#app-update).
 
 The trunk workflow uses the Developer ID release script to sign and notarize the app and disk image. It also signs the updater archive with a separate Tauri signing key. Follow the [release setup](docs/developer-guide.html#signed-release) for the Apple credentials, updater secrets, and public key.
 
