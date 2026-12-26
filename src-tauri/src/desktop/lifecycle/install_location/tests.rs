@@ -14,7 +14,7 @@ fn app_bundle_can_be_renamed_but_must_contain_the_macos_executable() {
 fn read_only_volumes_require_the_signed_installer_and_applications() {
     let error = require_writable_volume(true).unwrap_err();
     assert!(error.contains("read-only volume"));
-    assert!(error.contains("https://github.com/reformo/tugboat/releases/latest"));
+    assert!(error.contains("https://github.com/hgmlabs/tugboat/releases/latest"));
     assert!(error.contains("Applications"));
     require_writable_volume(false).unwrap();
 }

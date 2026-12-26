@@ -2,6 +2,8 @@ use super::*;
 use serde_json::json;
 use tauri::test::{mock_builder, mock_context, noop_assets};
 
+const STABLE_FEED: &str = "https://github.com/hgmlabs/tugboat/releases/latest/download/latest.json";
+
 #[test]
 fn status_reports_the_running_build_only_with_its_version() {
     let app = mock_builder().build(mock_context(noop_assets())).unwrap();
@@ -74,6 +76,64 @@ fn feed_requires_release_notes_and_the_arm64_artifact_at_the_expected_origin() {
     let mut other = manifest;
     other["platforms"][TARGET]["url"] = json!("https://example.org/Tugboat.app.tar.gz");
     assert!(read_manifest(&other, &endpoint).is_err());
+}
+
+#[cfg(target_arch = "aarch64")]
+#[test]
+fn transferred_releases_restore_both_archive_paths_as_direct_downloads() {
+    let mut context = mock_context(noop_assets());
+    context.package_info_mut().version = "0.7.3".parse().unwrap();
+    let config = context.config_mut();
+    config.identifier = "sh.brig.desktop".into();
+    let settings: Value = serde_json::from_str(include_str!("../../../tauri.conf.json")).unwrap();
+    let mut updater = settings["plugins"]["updater"].clone();
+    updater["pubkey"] = json!("fixture-key");
+    config.plugins.0.insert("updater".into(), updater);
+    let app = mock_builder().build(context).unwrap();
+    configure_identity(app.handle(), false).unwrap();
+    let endpoint = feed(app.handle()).unwrap();
+    assert_eq!(endpoint.as_str(), STABLE_FEED);
+    let direct =
+        "https://github.com/hgmlabs/tugboat/releases/download/v0.9.0-build.48/Tugboat.app.tar.gz";
+    for address in [direct.to_owned(), direct.replace("hgmlabs", "reformo")] {
+        let manifest = json!({
+            "version": "0.9.0",
+            "notes": "Skipped multiple releases",
+            "platforms": { (TARGET): { "url": address, "signature": "fixture-signature" }}
+        });
+        let update = update_from_manifest(app.handle(), &endpoint, manifest)
+            .unwrap()
+            .unwrap();
+        assert_eq!(update.download_url.as_str(), direct);
+        assert_eq!(update.signature, "fixture-signature");
+        assert_eq!(update.version, "0.9.0");
+    }
+}
+
+#[test]
+fn github_feeds_reject_unrelated_or_malformed_downloads() {
+    let endpoint = Url::parse(STABLE_FEED).unwrap();
+    let direct =
+        "https://github.com/hgmlabs/tugboat/releases/download/v0.9.0-build.48/Tugboat.app.tar.gz";
+    for address in [
+        direct.replace("hgmlabs", "another-owner"),
+        direct.replace("tugboat", "another-repo"),
+        direct.replace("github.com", "github.com.example.org"),
+        direct.replace("github.com", "user@github.com"),
+        direct.replace("https:", "http:"),
+        direct.replace("v0.9.0-build.48", "nested/tag"),
+        direct.replace("v0.9.0-build.48", "nested%2Ftag"),
+        direct.replace("v0.9.0-build.48", ""),
+        direct.replace("Tugboat.app", "Other.app"),
+        format!("{direct}?download=1"),
+        format!("{direct}#other"),
+    ] {
+        let manifest = json!({
+            "version": "0.9.0", "notes": "Release notes",
+            "platforms": { (TARGET): { "url": address, "signature": "fixture-signature" }}
+        });
+        assert!(read_manifest(&manifest, &endpoint).is_err(), "{address}");
+    }
 }
 
 #[cfg(target_arch = "aarch64")]

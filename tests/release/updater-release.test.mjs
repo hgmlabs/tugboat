@@ -74,6 +74,25 @@ test('new public versions advance stable bundle version independently of build n
   assert.throws(() => assertNewVersion('0.4.2', ['v0.4.3-build.17', 'v0.4.1-build.18']), /must be higher/);
 });
 
+test('new builds check the transferred repository and require a signed version', () => {
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+  assert.deepEqual(config.plugins.updater.endpoints, ['https://github.com/hgmlabs/tugboat/releases/latest/download/latest.json']);
+  assert.equal(config.plugins.updater.requireSignedVersion, true);
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/macos-release.yml'), 'utf8');
+  assert.match(workflow, /^    if: github\.repository == 'hgmlabs\/tugboat'$/m);
+});
+
+test('the feed keeps the archive path required by installed versions that skip releases', context => {
+  const directory = temporaryDirectory(context);
+  const manifest = releaseManifest('0.9.0', 'v0.9.0-build.48', 'Release notes', 'fixture-signature');
+  const archive = manifest.platforms['darwin-aarch64'];
+  assert.equal(archive.url, 'https://github.com/reformo/tugboat/releases/download/v0.9.0-build.48/Tugboat.app.tar.gz');
+  fs.writeFileSync(path.join(directory, 'Tugboat.app.tar.gz.sig'), archive.signature);
+  archive.url = archive.url.replace('reformo/', 'hgmlabs/');
+  fs.writeFileSync(path.join(directory, 'latest.json'), JSON.stringify(manifest));
+  assert.throws(() => verifyReleaseManifest(directory, '0.9.0', 'v0.9.0-build.48'), /archive URL/);
+});
+
 test('the feed matches the tag-specific archive and exact signature file contents', context => {
   const directory = temporaryDirectory(context);
   const signature = 'encoded-signature';
@@ -91,7 +110,7 @@ test('publication checks the commit and complete draft assets, and verifies a pu
   const commit = 'a'.repeat(40);
   const names = assetNames(fixtureVersion);
   for (const name of names.slice(0, 3)) fs.writeFileSync(path.join(directory, name), name);
-  const args = { repository: 'reformo/tugboat', version: fixtureVersion, buildNumber: '18', commit, directory };
+  const args = { repository: 'hgmlabs/tugboat', version: fixtureVersion, buildNumber: '18', commit, directory };
   const oldRelease = { tag_name: 'v0.4.0-build.16', draft: false, prerelease: false };
   const release = { id: 18, tag_name: fixtureTag, target_commitish: commit, draft: true, prerelease: false, body: 'Fixture notes' };
   let draftCreated = false;
@@ -102,16 +121,16 @@ test('publication checks the commit and complete draft assets, and verifies a pu
   let candidateSha = 'b'.repeat(40);
   let omitAsset = true;
   const github = command => {
-    if (command.includes('repos/reformo/tugboat/releases?per_page=100')) return JSON.stringify([draftCreated ? [oldRelease, release] : [oldRelease]]);
-    if (command.includes('repos/reformo/tugboat/releases/18/assets?per_page=100')) return JSON.stringify([omitAsset ? assets.slice(0, 3) : assets]);
-    if (command.includes('repos/reformo/tugboat/commits/' + commit)) {
+    if (command.includes('repos/hgmlabs/tugboat/releases?per_page=100')) return JSON.stringify([draftCreated ? [oldRelease, release] : [oldRelease]]);
+    if (command.includes('repos/hgmlabs/tugboat/releases/18/assets?per_page=100')) return JSON.stringify([omitAsset ? assets.slice(0, 3) : assets]);
+    if (command.includes('repos/hgmlabs/tugboat/commits/' + commit)) {
       assert.deepEqual(command.slice(2), ['--jq', '.sha']);
       return candidateSha;
     }
     if (command[1]?.includes('/git/matching-refs/')) return JSON.stringify(release.draft && !conflict ? [] : [
       { ref: 'refs/tags/' + fixtureTag, object: { type: 'commit', sha: conflict ? 'b'.repeat(40) : commit } },
     ]);
-    if (command[1] === 'repos/reformo/tugboat/releases/18') return JSON.stringify(release);
+    if (command[1] === 'repos/hgmlabs/tugboat/releases/18') return JSON.stringify(release);
     if (command[1] === 'upload') {
       uploadCount++;
       assets = names.map(name => ({name, state: 'uploaded', digest: 'sha256:' + createHash('sha256').update(fs.readFileSync(path.join(directory, name))).digest('hex')}));
@@ -142,6 +161,9 @@ test('publication checks the commit and complete draft assets, and verifies a pu
     assert.equal(fs.readFileSync(installer, 'utf8'), names[0]);
     assert.equal(fs.readFileSync(archive, 'utf8'), names[1]);
   };
+  for (const repository of ['reformo/tugboat', 'other/tugboat']) {
+    await assert.rejects(publishMacosRelease({ ...args, repository }, github, verifyPackage), /belongs to hgmlabs\/tugboat/);
+  }
   await assert.rejects(publishMacosRelease(args, github, verifyPackage), /does not identify commit/);
   assert.equal(uploadCount, 0);
   conflict = false;

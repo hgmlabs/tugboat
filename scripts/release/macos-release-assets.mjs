@@ -32,6 +32,7 @@ export function releaseManifest(version, tag, notes, signature) {
     notes,
     platforms: {
       [platform]: {
+        // Versions 0.4.1–0.7.3 check this path before following GitHub's redirect, even after skipped releases.
         url: `https://github.com/reformo/tugboat/releases/download/${tag}/${archiveName}`,
         signature,
       },
