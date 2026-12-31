@@ -2,13 +2,39 @@
   "fill-specializations": [
     {
       "value": {
-        "solid": "srgb:0.96862745,0.97647059,0.98431373,1"
+        "linear-gradient": [
+          "srgb:0.14509804,0.55294118,0.98039216,1",
+          "srgb:0.09019608,0.23529412,0.60392157,1"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.15,
+            "y": 0.1
+          },
+          "stop": {
+            "x": 0.8,
+            "y": 0.91
+          }
+        }
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "solid": "srgb:0.08627451,0.08627451,0.09803922,1"
+        "linear-gradient": [
+          "srgb:0.08235294,0.17254902,0.30196078,1",
+          "srgb:0.03529412,0.05882353,0.13333333,1"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.15,
+            "y": 0.1
+          },
+          "stop": {
+            "x": 0.8,
+            "y": 0.91
+          }
+        }
       }
     }
   ],
@@ -45,27 +71,46 @@
       }
     },
     {
-      "name": "Shield bevel",
+      "name": "Shield outline",
       "layers": [
         {
-          "name": "Shield bevel",
-          "image-name": "Shield bevel.svg",
+          "name": "Shield outline",
+          "image-name": "Shield outline.svg",
           "glass": true,
           "fill-specializations": [
             {
               "value": {
                 "linear-gradient": [
-                  "srgb:0.62745098,0.78431373,0.99215686,1",
-                  "srgb:0.15294118,0.48627451,0.98431373,1"
+                  "srgb:0.94509804,0.98823529,1.00000000,1",
+                  "srgb:0.50196078,0.81960784,1.00000000,1"
                 ],
                 "orientation": {
                   "start": {
                     "x": 0.15,
-                    "y": 0.18
+                    "y": 0.1
                   },
                   "stop": {
-                    "x": 0.73,
-                    "y": 0.75
+                    "x": 0.8,
+                    "y": 0.91
+                  }
+                }
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.89019608,0.98431373,1.00000000,1",
+                  "srgb:0.38823529,0.72941176,1.00000000,1"
+                ],
+                "orientation": {
+                  "start": {
+                    "x": 0.15,
+                    "y": 0.1
+                  },
+                  "stop": {
+                    "x": 0.8,
+                    "y": 0.91
                   }
                 }
               }
@@ -73,7 +118,7 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "srgb:0.82745098,0.82745098,0.82745098,1"
+                "solid": "srgb:0.79215686,0.87450980,0.96078431,1"
               }
             }
           ]
@@ -83,21 +128,12 @@
       "specular": "inside",
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.24
+        "opacity": 0.2
       },
       "translucency": {
         "enabled": false,
         "value": 0.5
-      },
-      "translucency-specializations": [
-        {
-          "appearance": "tinted",
-          "value": {
-            "enabled": true,
-            "value": 0.42
-          }
-        }
-      ]
+      }
     },
     {
       "name": "Shield face",
@@ -108,12 +144,46 @@
           "glass": false,
           "fill-specializations": [
             {
-              "value": "automatic"
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.12941176,0.33333333,0.64313725,1",
+                  "srgb:0.07450980,0.18431373,0.41568627,1"
+                ],
+                "orientation": {
+                  "start": {
+                    "x": 0.15,
+                    "y": 0.1
+                  },
+                  "stop": {
+                    "x": 0.8,
+                    "y": 0.91
+                  }
+                }
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.08235294,0.14509804,0.25098039,1",
+                  "srgb:0.03921569,0.07843137,0.15294118,1"
+                ],
+                "orientation": {
+                  "start": {
+                    "x": 0.15,
+                    "y": 0.1
+                  },
+                  "stop": {
+                    "x": 0.8,
+                    "y": 0.91
+                  }
+                }
+              }
             },
             {
               "appearance": "tinted",
               "value": {
-                "solid": "srgb:0.06,0.06,0.06,1"
+                "solid": "srgb:0.14509804,0.14509804,0.14509804,1"
               }
             }
           ]

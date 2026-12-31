@@ -68,4 +68,6 @@ if arguments.contains("--update-bundle-assets") {
         try Data(contentsOf: output.appendingPathComponent(source))
             .write(to: icons.appendingPathComponent(destination), options: .atomic)
     }
+    try Data(contentsOf: output.appendingPathComponent("icon-1024.png"))
+        .write(to: project.appendingPathComponent("tugboat-logo-1024.png"), options: .atomic)
 }

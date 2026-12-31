@@ -290,7 +290,7 @@ This check creates one disposable guest with a shared home, a deny-by-default po
 
 ### Application icon
 
-The macOS app uses the [1024 × 1024 shield logo](tugboat-logo-1024.png). Rebuild its icon assets with the following command.
+The [Icon Composer document](src-tauri/icons/AppIcon.icon) is the source for the macOS app icon and its [1024 × 1024 preview](tugboat-logo-1024.png). Regenerate the icon assets and preview with the following command.
 
 ```sh
 npm run icon:build

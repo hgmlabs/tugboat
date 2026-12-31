@@ -1,26 +1,28 @@
 import { BufferGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Path, PerspectiveCamera, Scene, TorusGeometry, Vector3, WebGLRenderer } from 'three';
 
 function tugboatLogoGeometry(): BufferGeometry {
-  // The shield and terminal prompt from tugboat-logo-1024.png.
   const shield = new Path();
-  shield.moveTo(0, 0.52);
-  shield.bezierCurveTo(0.12, 0.41, 0.26, 0.35, 0.41, 0.35);
-  shield.bezierCurveTo(0.48, -0.04, 0.37, -0.35, 0, -0.52);
-  shield.bezierCurveTo(-0.37, -0.35, -0.48, -0.04, -0.41, 0.35);
-  shield.bezierCurveTo(-0.26, 0.35, -0.12, 0.41, 0, 0.52);
+  shield.moveTo(-0.043, 0.516);
+  shield.quadraticCurveTo(0, 0.54, 0.043, 0.516);
+  shield.lineTo(0.42, 0.33);
+  shield.quadraticCurveTo(0.48, 0.30, 0.48, 0.24);
+  shield.lineTo(0.48, 0.035);
+  shield.bezierCurveTo(0.48, -0.20, 0.30, -0.39, 0.038, -0.522);
+  shield.quadraticCurveTo(0, -0.54, -0.038, -0.522);
+  shield.bezierCurveTo(-0.30, -0.39, -0.48, -0.20, -0.48, 0.035);
+  shield.lineTo(-0.48, 0.24);
+  shield.quadraticCurveTo(-0.48, 0.30, -0.42, 0.33);
+  shield.closePath();
 
   const outline = shield.getPoints();
   const rim = outline.slice(1).flatMap((end, index) => {
     const start = outline[index];
-    return [
-      new Vector3(start.x, start.y, 0.05), new Vector3(end.x, end.y, 0.05),
-      new Vector3(start.x * 0.8, start.y * 0.8, 0), new Vector3(end.x * 0.8, end.y * 0.8, 0),
-    ];
+    return [new Vector3(start.x, start.y, 0), new Vector3(end.x, end.y, 0)];
   });
   const prompt = [
-    new Vector3(-0.15, 0.13, 0), new Vector3(-0.045, 0.045, 0),
-    new Vector3(-0.045, 0.045, 0), new Vector3(-0.15, -0.04, 0),
-    new Vector3(0, -0.06, 0), new Vector3(0.16, -0.06, 0),
+    new Vector3(-0.21, 0.15, 0), new Vector3(-0.076, 0.031, 0),
+    new Vector3(-0.076, 0.031, 0), new Vector3(-0.21, -0.087, 0),
+    new Vector3(0.063, -0.087, 0), new Vector3(0.21, -0.087, 0),
   ];
   return new BufferGeometry().setFromPoints([...rim, ...prompt]);
 }
